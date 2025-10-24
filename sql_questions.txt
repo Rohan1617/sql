@@ -1,0 +1,863 @@
+1. Retrieve the names of employees along with their department names (Note:-solve with inner join).
+   SELECT e.ename, d.dname
+   FROM emp e
+   INNER JOIN dept d ON e.deptno = d.deptno;
+
+---
+
+2. Retrieve the names, job titles, and department names of employees who work in the "SALES" department.
+   SELECT e.ename, e.job, d.dname
+   FROM emp e
+   INNER JOIN dept d ON e.deptno = d.deptno
+   WHERE d.dname = 'SALES';
+
+---
+
+3. Retrieve the names of managers along with the total number of employees they manage.
+   SELECT m.ename AS manager_name, COUNT(e.empno) AS total_employees
+   FROM emp m
+   LEFT JOIN emp e ON e.mgr = m.empno
+   GROUP BY m.ename;
+
+---
+
+4. Retrieve the names of all employees along with their corresponding department names. If an employee does not belong to any department, display their name with a NULL department. (Note:-solve it using LEFT OUTER JOIN)
+   SELECT e.ename, d.dname
+   FROM emp e
+   LEFT OUTER JOIN dept d ON e.deptno = d.deptno;
+
+---
+
+5. Retrieve the names of all departments along with the names of employees who work in each department. If a department has no employees, display the department name with a NULL employee.
+   SELECT d.dname, e.ename
+   FROM dept d
+   LEFT JOIN emp e ON e.deptno = d.deptno;
+
+---
+
+6. Retrieve the names of all employees and their corresponding manager names. If an employee does not have a manager, display their name with a NULL manager.
+   SELECT e.ename AS employee_name, m.ename AS manager_name
+   FROM emp e
+   LEFT JOIN emp m ON e.mgr = m.empno;
+
+---
+
+7. Retrieve the names of employees along with the names of their managers.
+   SELECT e.ename AS employee, m.ename AS manager
+   FROM emp e
+   JOIN emp m ON e.mgr = m.empno;
+
+---
+
+8. Retrieve the names of employees along with their managers' job titles.
+   SELECT e.ename AS employee, m.job AS manager_job
+   FROM emp e
+   LEFT JOIN emp m ON e.mgr = m.empno;
+
+---
+
+9. Retrieve the names of employees along with the names and hire dates of their managers.
+   SELECT e.ename AS employee, m.ename AS manager, m.hiredate AS manager_hiredate
+   FROM emp e
+   LEFT JOIN emp m ON e.mgr = m.empno;
+
+---
+
+10. Retrieve the names of employees along with the names and salaries of their managers.
+    SELECT e.ename AS employee, m.ename AS manager, m.sal AS manager_salary
+    FROM emp e
+    LEFT JOIN emp m ON e.mgr = m.empno;
+
+---
+
+11. Retrieve the names of employees along with the names of their managers' departments.
+    SELECT e.ename AS employee, d2.dname AS manager_department
+    FROM emp e
+    LEFT JOIN emp m ON e.mgr = m.empno
+    LEFT JOIN dept d2 ON m.deptno = d2.deptno;
+
+---
+
+12. List employees who earn at least 3000 per year and are not clerks, with their name, job, annual salary, department number, and department name.
+    SELECT e.ename, e.job, (e.sal * 12) AS annual_salary, e.deptno, d.dname
+    FROM emp e
+    LEFT JOIN dept d ON e.deptno = d.deptno
+    WHERE (e.sal * 12) >= 3000
+    AND UPPER(e.job) <> 'CLERK';
+
+---
+
+13. List all employees by name and employee number along with their manager's name and employee number.
+    SELECT e.ename AS emp_name, e.empno AS emp_no,
+    m.ename AS manager_name, m.empno AS manager_no
+    FROM emp e
+    LEFT JOIN emp m ON e.mgr = m.empno;
+
+---
+
+14. Display the department name along with the total salary in each department.
+    SELECT d.dname, SUM(e.sal) AS total_salary
+    FROM dept d
+    LEFT JOIN emp e ON e.deptno = d.deptno
+    GROUP BY d.dname;
+
+---
+
+15. Display the employee name, department name of employees who earn the maximum salary and have no reporting manager.
+    SELECT e.ename, d.dname
+    FROM emp e
+    LEFT JOIN dept d ON e.deptno = d.deptno
+    WHERE e.sal = (SELECT MAX(sal) FROM emp)
+    AND e.mgr IS NULL;
+
+---
+
+16. List all department names and locations of all "SALESMAN" managers' managers.
+    SELECT DISTINCT d.dname, d.loc
+    FROM emp s
+    JOIN emp m1 ON s.mgr = m1.empno
+    JOIN emp m2 ON m1.mgr = m2.empno
+    JOIN dept d ON m2.deptno = d.deptno
+    WHERE UPPER(s.job) = 'SALESMAN';
+
+---
+
+17. List employees who work in the "RESEARCH" department and are managers.
+    SELECT e.ename, e.job, d.dname
+    FROM emp e
+    JOIN dept d ON e.deptno = d.deptno
+    WHERE UPPER(d.dname) = 'RESEARCH'
+    AND e.empno IN (SELECT DISTINCT mgr FROM emp WHERE mgr IS NOT NULL);
+
+---
+
+18. Display the number of employees who earn a salary less than "BLAKE's" manager.
+    SELECT COUNT(*) AS num_employees
+    FROM emp
+    WHERE sal < (
+    SELECT m.sal
+    FROM emp b
+    JOIN emp m ON b.mgr = m.empno
+    WHERE UPPER(b.ename) = 'BLAKE'
+    );
+
+---
+
+19. List employee department name and location for employees who are "CLERK" and report to "BLAKE".
+    SELECT e.ename, d.dname, d.loc
+    FROM emp e
+    JOIN dept d ON e.deptno = d.deptno
+    WHERE UPPER(e.job) = 'CLERK'
+    AND e.mgr = (SELECT empno FROM emp WHERE UPPER(ename) = 'BLAKE');
+
+---
+
+20. Display employee names, hire date, and commission of "FORD's" manager.
+    SELECT m.ename, m.hiredate, m.comm
+    FROM emp f
+    JOIN emp m ON f.mgr = m.empno
+    WHERE UPPER(f.ename) = 'FORD';
+
+---
+
+21. Display employee names and department names whose salary is less than the average salary of department 30.
+    SELECT e.ename, d.dname
+    FROM emp e
+    JOIN dept d ON e.deptno = d.deptno
+    WHERE e.sal < (SELECT AVG(sal) FROM emp WHERE deptno = 30);
+
+---
+
+22. Display employee names, department names, and location of employees working for "JONES".
+    SELECT e.ename, d.dname, d.loc
+    FROM emp e
+    JOIN dept d ON e.deptno = d.deptno
+    WHERE e.mgr = (SELECT empno FROM emp WHERE UPPER(ename) = 'JONES');
+
+---
+
+23. Display employee names and department names for employees whose names start with "S".
+    SELECT e.ename, d.dname
+    FROM emp e
+    LEFT JOIN dept d ON e.deptno = d.deptno
+    WHERE e.ename LIKE 'S%';
+
+---
+
+24. List department names without any employees.
+    SELECT d.dname
+    FROM dept d
+    LEFT JOIN emp e ON e.deptno = d.deptno
+    WHERE e.empno IS NULL;
+
+---
+
+25. Display employees who are receiving the same commission.
+    SELECT e.ename, e.comm
+    FROM emp e
+    WHERE e.comm IS NOT NULL
+    AND e.comm IN (
+    SELECT comm FROM emp WHERE comm IS NOT NULL GROUP BY comm HAVING COUNT(*) > 1
+    );
+
+---
+
+26. Display all department names, irrespective of employee presence, and employee names if they work there.
+    SELECT d.dname, e.ename
+    FROM dept d
+    LEFT JOIN emp e ON e.deptno = d.deptno;
+
+---
+
+27. Display employee name, job, department name, and location of employees who are actual managers and work in "CHICAGO".
+    SELECT DISTINCT m.ename, m.job, d.dname, d.loc
+    FROM emp m
+    JOIN dept d ON m.deptno = d.deptno
+    WHERE m.empno IN (SELECT DISTINCT mgr FROM emp WHERE mgr IS NOT NULL)
+    AND UPPER(d.loc) = 'CHICAGO';
+
+---
+
+28. List department names where employees were hired between Jan 1, 1981, and Dec 31, 1982, with salary over 1800.
+    SELECT DISTINCT d.dname
+    FROM emp e
+    JOIN dept d ON e.deptno = d.deptno
+    WHERE e.hiredate BETWEEN DATE '1981-01-01' AND DATE '1982-12-31'
+    AND e.sal > 1800;
+
+---
+
+29. Display the 2nd least salary from the employee table.
+    SELECT MIN(sal) AS second_least_salary
+    FROM emp
+    WHERE sal > (SELECT MIN(sal) FROM emp);
+
+---
+
+30. Display department name, location, and department number for employees with the same reporting manager.
+    SELECT DISTINCT d.dname, d.loc, d.deptno
+    FROM emp e
+    JOIN dept d ON e.deptno = d.deptno
+    WHERE e.mgr IN (
+    SELECT mgr FROM emp WHERE mgr IS NOT NULL GROUP BY mgr HAVING COUNT(*) > 1
+    );
+
+---
+
+31. Display employee name along with their manager's name.
+    SELECT e.ename AS employee, m.ename AS manager
+    FROM emp e
+    LEFT JOIN emp m ON e.mgr = m.empno;
+
+---
+
+32. Display employee names and department names for employees whose names start with 'S'.
+    SELECT e.ename, d.dname
+    FROM emp e
+    LEFT JOIN dept d ON e.deptno = d.deptno
+    WHERE e.ename LIKE 'S%';
+
+---
+
+33. Display employees who receive the same salary.
+    SELECT e.ename, e.sal
+    FROM emp e
+    WHERE e.sal IN (
+    SELECT sal FROM emp GROUP BY sal HAVING COUNT(*) > 1
+    );
+
+---
+=============================================================================================================
+
+DELIMITER $$
+
+/* ------------------------------
+   0. CalculateExperience(empno)
+   returns experience in years as INT
+------------------------------ */
+CREATE FUNCTION CalculateExperience(p_empno INT) 
+RETURNS INT
+DETERMINISTIC
+BEGIN
+  DECLARE v_years INT;
+  SELECT TIMESTAMPDIFF(YEAR, hiredate, CURDATE()) INTO v_years
+  FROM emp WHERE empno = p_empno;
+  RETURN IFNULL(v_years, 0);
+END$$
+
+/* ------------------------------
+   1. Annual Salary by Employee Name
+   usage: SELECT CalculateAnnualSalaryByName('SMITH');
+------------------------------ */
+CREATE FUNCTION CalculateAnnualSalaryByName(p_name VARCHAR(100))
+RETURNS DECIMAL(15,2)
+DETERMINISTIC
+BEGIN
+  DECLARE v_sal DECIMAL(15,2);
+  SELECT sal INTO v_sal FROM emp WHERE UPPER(ename) = UPPER(p_name) LIMIT 1;
+  RETURN IFNULL(v_sal * 12, 0);
+END$$
+
+/* ------------------------------
+   2. Annual Salary by Employee Number
+   usage: SELECT CalculateAnnualSalaryByNo(7369);
+------------------------------ */
+CREATE FUNCTION CalculateAnnualSalaryByNo(p_empno INT)
+RETURNS DECIMAL(15,2)
+DETERMINISTIC
+BEGIN
+  DECLARE v_sal DECIMAL(15,2);
+  SELECT sal INTO v_sal FROM emp WHERE empno = p_empno;
+  RETURN IFNULL(v_sal * 12, 0);
+END$$
+
+/* ------------------------------
+   3. Total Salary by Employee Name (salary + commission)
+   usage: SELECT CalculateTotalSalaryByName('SMITH');
+------------------------------ */
+CREATE FUNCTION CalculateTotalSalaryByName(p_name VARCHAR(100))
+RETURNS DECIMAL(15,2)
+DETERMINISTIC
+BEGIN
+  DECLARE v_sal DECIMAL(15,2);
+  DECLARE v_comm DECIMAL(15,2);
+  SELECT sal, comm INTO v_sal, v_comm FROM emp WHERE UPPER(ename) = UPPER(p_name) LIMIT 1;
+  RETURN IFNULL(v_sal,0) + IFNULL(v_comm,0);
+END$$
+
+/* ------------------------------
+   4. Total Salary by Employee Number (salary + commission)
+   usage: SELECT CalculateTotalSalaryByNo(7369);
+------------------------------ */
+CREATE FUNCTION CalculateTotalSalaryByNo(p_empno INT)
+RETURNS DECIMAL(15,2)
+DETERMINISTIC
+BEGIN
+  DECLARE v_sal DECIMAL(15,2);
+  DECLARE v_comm DECIMAL(15,2);
+  SELECT sal, comm INTO v_sal, v_comm FROM emp WHERE empno = p_empno;
+  RETURN IFNULL(v_sal,0) + IFNULL(v_comm,0);
+END$$
+
+/* ------------------------------
+   5. Bonus by Employee Name Based On Job Title
+   - sample policy: MANAGER -> 10%, SALESMAN -> 8%, CLERK -> 5%, default 7%
+   usage: SELECT CalculateBonusByName('SMITH');
+------------------------------ */
+CREATE FUNCTION CalculateBonusByName(p_name VARCHAR(100))
+RETURNS DECIMAL(15,2)
+DETERMINISTIC
+BEGIN
+  DECLARE v_job VARCHAR(50);
+  DECLARE v_sal DECIMAL(15,2);
+  DECLARE v_rate DECIMAL(5,4);
+  SELECT job, sal INTO v_job, v_sal FROM emp WHERE UPPER(ename) = UPPER(p_name) LIMIT 1;
+  SET v_job = UPPER(IFNULL(v_job,''));
+  SET v_rate = CASE
+    WHEN v_job = 'MANAGER' THEN 0.10
+    WHEN v_job = 'SALESMAN' THEN 0.08
+    WHEN v_job = 'CLERK' THEN 0.05
+    ELSE 0.07
+  END;
+  RETURN IFNULL(v_sal,0) * v_rate;
+END$$
+
+/* ------------------------------
+   6. Total Earnings by Department (sum of salary + commission)
+   usage: SELECT CalculateDeptEarnings(10);
+------------------------------ */
+CREATE FUNCTION CalculateDeptEarnings(p_deptno INT)
+RETURNS DECIMAL(18,2)
+DETERMINISTIC
+BEGIN
+  DECLARE v_total DECIMAL(18,2);
+  SELECT SUM(IFNULL(sal,0) + IFNULL(comm,0)) INTO v_total FROM emp WHERE deptno = p_deptno;
+  RETURN IFNULL(v_total,0);
+END$$
+
+/* ------------------------------
+   7. Net Salary After 5% Tax Deduction by Employee Number
+   usage: SELECT CalculateNetSalaryAfterTax(7369);
+------------------------------ */
+CREATE FUNCTION CalculateNetSalaryAfterTax(p_empno INT)
+RETURNS DECIMAL(15,2)
+DETERMINISTIC
+BEGIN
+  DECLARE v_sal DECIMAL(15,2);
+  SELECT sal INTO v_sal FROM emp WHERE empno = p_empno;
+  RETURN IFNULL(v_sal,0) * 0.95;
+END$$
+
+/* ------------------------------
+   8. CalculateOvertime
+   Simple overtime function that accepts hours and hourly_rate and overtime_multiplier (e.g. 1.5)
+   usage: SELECT CalculateOvertime(10, 200, 1.5);
+------------------------------ */
+CREATE FUNCTION CalculateOvertime(p_hours DECIMAL(10,2), p_hourly_rate DECIMAL(10,2), p_multiplier DECIMAL(5,2))
+RETURNS DECIMAL(18,2)
+DETERMINISTIC
+BEGIN
+  RETURN IFNULL(p_hours,0) * IFNULL(p_hourly_rate,0) * IFNULL(p_multiplier,1);
+END$$
+
+/* ------------------------------
+   9. Average Salary of All Employees
+   usage: SELECT CalculateAverageSalary();
+------------------------------ */
+CREATE FUNCTION CalculateAverageSalary()
+RETURNS DECIMAL(15,2)
+DETERMINISTIC
+BEGIN
+  DECLARE v_avg DECIMAL(15,2);
+  SELECT AVG(sal) INTO v_avg FROM emp;
+  RETURN IFNULL(v_avg,0);
+END$$
+
+/* ============================================
+   Stored Procedures (10 - 36)
+   These procedures either SELECT resultsets or perform updates.
+   Use CALL proc_name(...);
+   ============================================ */
+
+/* 10. Get Employee Details by Employee Number */
+CREATE PROCEDURE GetEmployeeDetailsByNo(IN p_empno INT)
+BEGIN
+  SELECT * FROM emp WHERE empno = p_empno;
+END$$
+
+/* 11. Get Employee Details by Department Number */
+CREATE PROCEDURE GetEmployeesByDeptNo(IN p_deptno INT)
+BEGIN
+  SELECT * FROM emp WHERE deptno = p_deptno;
+END$$
+
+/* 12. Get Manager Details (given manager empno returns manager row and team) */
+CREATE PROCEDURE GetManagerDetails(IN p_mgr_empno INT)
+BEGIN
+  SELECT * FROM emp WHERE empno = p_mgr_empno;
+  SELECT * FROM emp WHERE mgr = p_mgr_empno;
+END$$
+
+/* 13. Employee Count by Department */
+CREATE PROCEDURE GetEmployeeCountByDept(IN p_deptno INT)
+BEGIN
+  SELECT deptno, COUNT(*) AS employee_count FROM emp WHERE deptno = p_deptno GROUP BY deptno;
+END$$
+
+/* 14. Update Employee Salary (by empno) */
+CREATE PROCEDURE UpdateEmployeeSalaryByNo(IN p_empno INT, IN p_new_salary DECIMAL(15,2))
+BEGIN
+  UPDATE emp SET sal = p_new_salary WHERE empno = p_empno;
+  SELECT ROW_COUNT() AS rows_affected;
+END$$
+
+/* 15. Update Manager Salary by 10% (for a given manager empno) */
+CREATE PROCEDURE UpdateManagerSalaryBy10Percent(IN p_mgr_empno INT)
+BEGIN
+  UPDATE emp SET sal = sal * 1.10 WHERE empno = p_mgr_empno;
+  SELECT ROW_COUNT() AS rows_affected;
+END$$
+
+/* 16. Get Total Salary by Employee Name (salary + commission) - returns one row */
+CREATE PROCEDURE GetTotalSalaryByName(IN p_name VARCHAR(100))
+BEGIN
+  SELECT ename, (IFNULL(sal,0) + IFNULL(comm,0)) AS total_salary
+  FROM emp WHERE UPPER(ename) = UPPER(p_name) LIMIT 1;
+END$$
+
+/* 17. Get Salary, Hire Date, and Dept No by Employee Name */
+CREATE PROCEDURE GetSalHireDeptByName(IN p_name VARCHAR(100))
+BEGIN
+  SELECT ename, sal, hiredate, deptno FROM emp WHERE UPPER(ename) = UPPER(p_name) LIMIT 1;
+END$$
+
+/* 18. Update Employee Salary by Employee Name */
+CREATE PROCEDURE UpdateEmployeeSalaryByName(IN p_name VARCHAR(100), IN p_new_salary DECIMAL(15,2))
+BEGIN
+  UPDATE emp SET sal = p_new_salary WHERE UPPER(ename) = UPPER(p_name);
+  SELECT ROW_COUNT() AS rows_affected;
+END$$
+
+/* 19. Display Name 10 Times (returns a resultset with 10 rows) */
+CREATE PROCEDURE DisplayNameTenTimes(IN p_name VARCHAR(100))
+BEGIN
+  DECLARE i INT DEFAULT 1;
+  CREATE TEMPORARY TABLE IF NOT EXISTS tmp_names(name VARCHAR(100));
+  TRUNCATE TABLE tmp_names;
+  WHILE i <= 10 DO
+    INSERT INTO tmp_names VALUES (p_name);
+    SET i = i + 1;
+  END WHILE;
+  SELECT * FROM tmp_names;
+  DROP TEMPORARY TABLE IF EXISTS tmp_names;
+END$$
+
+/* 20. Display First 10 Odd Numbers */
+CREATE PROCEDURE DisplayFirstTenOddNumbers()
+BEGIN
+  SELECT seq AS odd_number FROM (
+    SELECT 1 AS seq UNION ALL SELECT 3 UNION ALL SELECT 5 UNION ALL SELECT 7 UNION ALL SELECT 9
+    UNION ALL SELECT 11 UNION ALL SELECT 13 UNION ALL SELECT 15 UNION ALL SELECT 17 UNION ALL SELECT 19
+  ) t;
+END$$
+
+/* 21. Display Multiples of 5 up to a given limit */
+CREATE PROCEDURE DisplayMultiplesOf5(IN p_limit INT)
+BEGIN
+  SET @i = 5;
+  CREATE TEMPORARY TABLE IF NOT EXISTS tmp_mult5(n INT);
+  TRUNCATE TABLE tmp_mult5;
+  WHILE @i <= p_limit DO
+    INSERT INTO tmp_mult5 VALUES (@i);
+    SET @i = @i + 5;
+  END WHILE;
+  SELECT * FROM tmp_mult5;
+  DROP TEMPORARY TABLE IF EXISTS tmp_mult5;
+END$$
+
+/* 22. Display Even Numbers between 20 and 40 */
+CREATE PROCEDURE DisplayEven20To40()
+BEGIN
+  SELECT n FROM (
+    SELECT 20 AS n UNION ALL SELECT 22 UNION ALL SELECT 24 UNION ALL SELECT 26 UNION ALL SELECT 28
+    UNION ALL SELECT 30 UNION ALL SELECT 32 UNION ALL SELECT 34 UNION ALL SELECT 36 UNION ALL SELECT 38
+    UNION ALL SELECT 40
+  ) t;
+END$$
+
+/* 23. Assign Commission to Salespersons Without It
+   - assigns provided commission amount where job = 'SALESMAN' and comm IS NULL
+*/
+CREATE PROCEDURE AssignCommissionToSalespersons(IN p_comm DECIMAL(10,2))
+BEGIN
+  UPDATE emp SET comm = p_comm WHERE UPPER(job) = 'SALESMAN' AND comm IS NULL;
+  SELECT ROW_COUNT() AS rows_updated;
+END$$
+
+/* 24. Get Employee Details by Employee Number (duplicate of 10 but keeping per list) */
+CREATE PROCEDURE GetEmployeeDetailsByNo_Dup(IN p_empno INT)
+BEGIN
+  SELECT * FROM emp WHERE empno = p_empno;
+END$$
+
+/* 25. Update Commission by Employee Number */
+CREATE PROCEDURE UpdateCommissionByNo(IN p_empno INT, IN p_comm DECIMAL(10,2))
+BEGIN
+  UPDATE emp SET comm = p_comm WHERE empno = p_empno;
+  SELECT ROW_COUNT() AS rows_affected;
+END$$
+
+/* 26. Display Employee Hierarchy
+   - returns manager and their direct reports
+*/
+CREATE PROCEDURE DisplayEmployeeHierarchy()
+BEGIN
+  SELECT m.empno AS manager_empno, m.ename AS manager_name, e.empno AS empno, e.ename AS employee_name
+  FROM emp e
+  LEFT JOIN emp m ON e.mgr = m.empno
+  ORDER BY m.empno;
+END$$
+
+/* 27. Get Salary, Hire Date, and Dept No by Employee Name (duplicate of 17 but included) */
+CREATE PROCEDURE GetSalHireDeptByName_Dup(IN p_name VARCHAR(100))
+BEGIN
+  SELECT ename, sal, hiredate, deptno FROM emp WHERE UPPER(ename) = UPPER(p_name) LIMIT 1;
+END$$
+
+/* 28. Countdown using REPEAT...UNTIL
+   - returns a resultset of numbers from start_number down to 1
+*/
+CREATE PROCEDURE Countdown(IN start_number INT)
+BEGIN
+  DECLARE n INT DEFAULT start_number;
+  CREATE TEMPORARY TABLE IF NOT EXISTS tmp_count(n INT);
+  TRUNCATE TABLE tmp_count;
+  REPEAT
+    INSERT INTO tmp_count VALUES (n);
+    SET n = n - 1;
+  UNTIL n < 1 END REPEAT;
+  SELECT * FROM tmp_count;
+  DROP TEMPORARY TABLE IF EXISTS tmp_count;
+END$$
+
+/* 29. CheckEvenOdd using IF...THEN...ELSE
+   - returns 'Even' or 'Odd' in a single-row result set
+*/
+CREATE PROCEDURE CheckEvenOdd(IN p_number INT)
+BEGIN
+  IF MOD(p_number,2) = 0 THEN
+    SELECT 'Even' AS result;
+  ELSE
+    SELECT 'Odd' AS result;
+  END IF;
+END$$
+
+/* 30. CalculateFactorial using LOOP and LEAVE
+   - returns factorial as BIGINT (watch for overflow)
+*/
+CREATE PROCEDURE CalculateFactorial(IN p_n INT)
+BEGIN
+  DECLARE result BIGINT DEFAULT 1;
+  DECLARE i INT DEFAULT 1;
+  IF p_n < 0 THEN
+    SELECT NULL AS factorial; -- undefined
+    LEAVE CalculateFactorial;
+  END IF;
+  factorial_loop: LOOP
+    SET result = result * i;
+    SET i = i + 1;
+    IF i > p_n THEN
+      LEAVE factorial_loop;
+    END IF;
+  END LOOP;
+  SELECT result AS factorial;
+END$$
+
+/* 31. SumOddNumbers (sum of first n odd numbers) using WHILE */
+CREATE PROCEDURE SumOddNumbers(IN p_n INT)
+BEGIN
+  DECLARE count INT DEFAULT 0;
+  DECLARE num INT DEFAULT 1;
+  DECLARE sum_val BIGINT DEFAULT 0;
+  WHILE count < p_n DO
+    SET sum_val = sum_val + num;
+    SET num = num + 2;
+    SET count = count + 1;
+  END WHILE;
+  SELECT sum_val AS sum_of_first_n_odd_numbers;
+END$$
+
+/* 32. PrintMultiplesOfThree using REPEAT and IF THEN */
+CREATE PROCEDURE PrintMultiplesOfThree(IN p_limit INT)
+BEGIN
+  DECLARE i INT DEFAULT 1;
+  CREATE TEMPORARY TABLE IF NOT EXISTS tmp_mult3(n INT);
+  TRUNCATE TABLE tmp_mult3;
+  REPEAT
+    IF MOD(i,3) = 0 THEN
+      INSERT INTO tmp_mult3 VALUES (i);
+    END IF;
+    SET i = i + 1;
+  UNTIL i > p_limit END REPEAT;
+  SELECT * FROM tmp_mult3;
+  DROP TEMPORARY TABLE IF EXISTS tmp_mult3;
+END$$
+
+/* 33. PrintFibonacci up to limit using LOOP */
+CREATE PROCEDURE PrintFibonacci(IN p_limit INT)
+BEGIN
+  DECLARE a BIGINT DEFAULT 0;
+  DECLARE b BIGINT DEFAULT 1;
+  DECLARE temp BIGINT;
+  CREATE TEMPORARY TABLE IF NOT EXISTS tmp_fib(n BIGINT);
+  TRUNCATE TABLE tmp_fib;
+  IF p_limit >= 0 THEN INSERT INTO tmp_fib VALUES (0); END IF;
+  IF p_limit >= 1 THEN INSERT INTO tmp_fib VALUES (1); END IF;
+  LOOP_FIB: LOOP
+    SET temp = a + b;
+    IF temp > p_limit THEN
+      LEAVE LOOP_FIB;
+    END IF;
+    INSERT INTO tmp_fib VALUES (temp);
+    SET a = b;
+    SET b = temp;
+  END LOOP;
+  SELECT * FROM tmp_fib;
+  DROP TEMPORARY TABLE IF EXISTS tmp_fib;
+END$$
+
+/* 34. PrintDivisibleByFive (1 to N) using WHILE and IF THEN */
+CREATE PROCEDURE PrintDivisibleByFive(IN p_n INT)
+BEGIN
+  DECLARE i INT DEFAULT 1;
+  CREATE TEMPORARY TABLE IF NOT EXISTS tmp_div5(n INT);
+  TRUNCATE TABLE tmp_div5;
+  WHILE i <= p_n DO
+    IF MOD(i,5) = 0 THEN
+      INSERT INTO tmp_div5 VALUES (i);
+    END IF;
+    SET i = i + 1;
+  END WHILE;
+  SELECT * FROM tmp_div5;
+  DROP TEMPORARY TABLE IF EXISTS tmp_div5;
+END$$
+
+/* 35. PrintPowersOfTwo up to limit using REPEAT and LEAVE
+   - prints 2,4,8,... until > limit
+*/
+CREATE PROCEDURE PrintPowersOfTwo(IN p_limit BIGINT)
+BEGIN
+  DECLARE val BIGINT DEFAULT 2;
+  CREATE TEMPORARY TABLE IF NOT EXISTS tmp_pow2(n BIGINT);
+  TRUNCATE TABLE tmp_pow2;
+  REPEAT
+    IF val > p_limit THEN 
+      LEAVE;
+    END IF;
+    INSERT INTO tmp_pow2 VALUES (val);
+    SET val = val * 2;
+  UNTIL val > p_limit END REPEAT;
+  SELECT * FROM tmp_pow2;
+  DROP TEMPORARY TABLE IF EXISTS tmp_pow2;
+END$$
+
+/* 36. GetDepartmentsByAverageSalary (departments whose avg salary >= min_salary) */
+CREATE PROCEDURE GetDepartmentsByAverageSalary(IN p_min_salary DECIMAL(15,2))
+BEGIN
+  SELECT d.deptno, d.dname, AVG(e.sal) AS avg_salary
+  FROM dept d
+  JOIN emp e ON d.deptno = e.deptno
+  GROUP BY d.deptno, d.dname
+  HAVING AVG(e.sal) >= p_min_salary;
+END$$
+
+DELIMITER ;
+=================================================================================================================================
+
+// -----------------------------
+// Problem 1: University Student DB
+// -----------------------------
+use university_db;
+
+// 1.1 Create / Clear students collection (safe to run multiple times)
+db.students.drop();
+db.createCollection("students");
+
+// 1.2 Insert three records
+db.students.insertMany([
+  { name: "Alice", age: 20, major: "Computer Science" },
+  { name: "Bob", age: 22, major: "Mathematics" },
+  { name: "Charlie", age: 21, major: "Physics" }
+]);
+
+// 1.3 Retrieve and display all records
+print("\nProblem 1 — students after insert:");
+db.students.find().forEach(doc => printjson(doc));
+
+// 1.4 Update Charlie's major to "Astronomy"
+db.students.updateOne(
+  { name: "Charlie" },
+  { $set: { major: "Astronomy" } }
+);
+
+// Verify update
+print("\nProblem 1 — students after Charlie update:");
+db.students.find().forEach(doc => printjson(doc));
+
+// 1.5 Delete Bob's record
+db.students.deleteOne({ name: "Bob" });
+
+// Verify deletion
+print("\nProblem 1 — students after deleting Bob:");
+db.students.find().forEach(doc => printjson(doc));
+
+
+// ================================
+// Problem 2: University Course DB
+// ================================
+use university_db; // same DB (or change if you want separate)
+
+// 2.1 Create / Clear courses collection
+db.courses.drop();
+db.createCollection("courses");
+
+// 2.2 Insert three course records
+db.courses.insertMany([
+  { courseCode: "CS101", department: "Computer Science", credits: 3 },
+  { courseCode: "MA202", department: "Mathematics", credits: 4 },
+  { courseCode: "PH301", department: "Physics", credits: 3 }
+]);
+
+// 2.3 Retrieve and display all course records
+print("\nProblem 2 — courses after insert:");
+db.courses.find().forEach(doc => printjson(doc));
+
+// 2.4 Update credits for "PH301" to 4
+db.courses.updateOne(
+  { courseCode: "PH301" },
+  { $set: { credits: 4 } }
+);
+
+// Verify update
+print("\nProblem 2 — courses after PH301 credits update:");
+db.courses.find().forEach(doc => printjson(doc));
+
+// 2.5 Delete MA202 and verify
+db.courses.deleteOne({ courseCode: "MA202" });
+
+print("\nProblem 2 — courses after deleting MA202:");
+db.courses.find().forEach(doc => printjson(doc));
+
+
+// ==============================
+// Problem 3: Library Book DB
+// ==============================
+use library_db; // optionally separate DB for library
+
+// 3.1 Create / Clear books collection
+db.books.drop();
+db.createCollection("books");
+
+// 3.2 Insert three book records
+db.books.insertMany([
+  { title: "1984", author: "George Orwell" },
+  { title: "To Kill a Mockingbird", author: "Harper Lee" },
+  { title: "The Great Gatsby", author: "F. Scott Fitzgerald" }
+]);
+
+// 3.3 Retrieve and display all book records
+print("\nProblem 3 — books after insert:");
+db.books.find().forEach(doc => printjson(doc));
+
+// 3.4 Update publication year of "The Great Gatsby" to 1926
+db.books.updateOne(
+  { title: "The Great Gatsby" },
+  { $set: { publicationYear: 1926 } }
+);
+
+// Verify update
+print("\nProblem 3 — books after updating The Great Gatsby year:");
+db.books.find().forEach(doc => printjson(doc));
+
+// 3.5 Delete "To Kill a Mockingbird" and verify
+db.books.deleteOne({ title: "To Kill a Mockingbird" });
+
+print("\nProblem 3 — books after deleting To Kill a Mockingbird:");
+db.books.find().forEach(doc => printjson(doc));
+
+
+// ====================================
+// Problem 4: Company Employee DB
+// ====================================
+use company_db; // separate DB for employees (optional)
+
+// 4.1 Create / Clear employees collection
+db.employees.drop();
+db.createCollection("employees");
+
+// 4.2 Insert three employee records
+db.employees.insertMany([
+  { name: "John Doe", age: 30, position: "Software Engineer" },
+  { name: "Jane Smith", age: 28, position: "Marketing Manager" },
+  { name: "Emily Johnson", age: 35, position: "Data Analyst" }
+]);
+
+// 4.3 Retrieve and display all employee records
+print("\nProblem 4 — employees after insert:");
+db.employees.find().forEach(doc => printjson(doc));
+
+// 4.4 Update Emily Johnson’s position to "Senior Data Analyst"
+db.employees.updateOne(
+  { name: "Emily Johnson" },
+  { $set: { position: "Senior Data Analyst" } }
+);
+
+// Verify update
+print("\nProblem 4 — employees after Emily promotion:");
+db.employees.find().forEach(doc => printjson(doc));
+
+// 4.5 Delete Jane Smith's record and verify remaining
+db.employees.deleteOne({ name: "Jane Smith" });
+
+print("\nProblem 4 — employees after deleting Jane Smith:");
+db.employees.find().forEach(doc => printjson(doc));
